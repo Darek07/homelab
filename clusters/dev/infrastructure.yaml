@@ -11,7 +11,7 @@ spec:
     kind: GitRepository
     name: flux-system
   path: ./infrastructure/configs/dev
-  prune: true
+  prune: false
   # decryption:
   #   provider: sops
   #   secretRef:
@@ -32,7 +32,7 @@ spec:
     kind: GitRepository
     name: flux-system
   path: ./infrastructure/controllers/dev
-  prune: true
+  prune: false
   decryption:
     provider: sops
     secretRef:

@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: kestra
+  namespace: postgres
+spec:
+  name: kestra
+  owner: kestra
+  cluster:
+    name: postgres
+  databaseReclaimPolicy: retain

@@ -8,7 +8,7 @@ data:
   application.yaml: |
     datasources:
       postgres:
-        url: jdbc:postgresql://kestra-postgres:5432/kestra
+        url: jdbc:postgresql://postgres-rw.postgres.svc.cluster.local:5432/kestra
         driverClassName: org.postgresql.Driver
         username: ${POSTGRES_USER}
         password: ${POSTGRES_PASSWORD}

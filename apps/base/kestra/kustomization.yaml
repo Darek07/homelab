@@ -8,7 +8,5 @@ resources:
   - configmap.yaml
   - deployment.yaml
   - ingress.yaml
-  - postgres-service.yaml
-  - postgres-statefulset.yaml
   - pvc-storage.yaml
   - service.yaml

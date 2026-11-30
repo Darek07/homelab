@@ -1,0 +1,33 @@
+# Cluster-wide PostgreSQL, managed by the CloudNativePG operator.
+# Apps connect to postgres-rw.postgres.svc.cluster.local:5432.
+# To add an app: a managed role below, a Database CR, the role's password
+# Secret in the dev overlay, and an ingress rule in network-policy.yaml.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+  namespace: postgres
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+  # A single instance with the default PDB would block node drains.
+  enablePDB: false
+  storage:
+    size: 10Gi
+    storageClass: local-path-retain
+  postgresql:
+    parameters:
+      shared_buffers: 128MB
+  resources:
+    limits:
+      memory: 512Mi
+    requests:
+      cpu: 50m
+      memory: 512Mi
+  managed:
+    roles:
+      - name: kestra
+        ensure: present
+        login: true
+        passwordSecret:
+          name: kestra-credentials

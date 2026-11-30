@@ -66,4 +66,4 @@ Cluster-side checks: `flux get kustomizations`, `flux reconcile kustomization ap
   - New media apps get a sub-folder under `apps/base/media/<app>/` and `apps/dev/media/<app>/`, plus entries in both parent kustomizations.
 - **Homepage dashboard**: the service tiles, bookmarks and widgets are static config in `apps/base/homepage/configmap.yaml`. When you add or expose an app, add it there too. If it gets a new public hostname, also update `HOMEPAGE_ALLOWED_HOSTS` in the homepage deployment.
 - **Style**: YAML uses 2-space indentation, LF line endings and a final newline (`.editorconfig`).
-- **Commits**: Conventional Commits with the app as scope, e.g. `feat(homepage): ...`, `fix(actualbudget): ...`, `chore(renovate): ...`.
+- **Commits**: Conventional Commits with the app as scope, e.g. `feat(homepage): ...`, `fix(actualbudget): ...`, `chore(renovate): ...`. Commit messages are a single subject line with no body and no `Co-Authored-By` or other trailers.

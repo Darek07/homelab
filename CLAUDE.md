@@ -52,6 +52,12 @@ Cluster-side checks: `flux get kustomizations`, `flux reconcile kustomization ap
 - Never commit a plaintext Secret, and never decrypt files in place and leave them in the working tree. `apps/base/homepage/secret.yaml` is a ServiceAccount-token Secret with no data, so it is fine unencrypted.
 - Secret names that base manifests expect: `tunnel-token` (key `token`) for cloudflared, plus app-specific ones (`firefly-secrets`, `db-root-credentials`, `linkding`, `homepage-auth-secret`, `mariadb-root`, `renovate-secrets`, `grafana-admin-credentials`).
 
+## Pending cleanups
+
+Temporary workarounds to revert. Each one is marked with a `TODO` comment at its location.
+- **CNPG AppArmor override** (`infrastructure/services/base/postgres/cluster.yaml`, `podSecurityContext`): sets AppArmor to `Unconfined` because containerd's default profile on the Ubuntu 26.04 worker (`kaerseren`) denies signals between processes inside a container ([containerd#14485](https://github.com/containerd/containerd/issues/14485)). Remove it once the node is fixed (k3s with the containerd fix, or `kernel.apparmor_restrict_unprivileged_unconfined=0`) and the kernel log shows no new `cri-containerd.apparmor.d` denials.
+- **Pruning off on `infrastructure-controllers`** (`clusters/dev/infrastructure.yaml`): turned off for the move to the controllers/services layout. Set `prune: true` again now that `infrastructure-services` owns mariadb and renovate.
+
 ## Conventions
 
 - **Public exposure**: each publicly exposed app runs its own `cloudflared` Deployment in its namespace (`base/<app>/cloudflared.yaml`, copied from app to app). It reads its token from the `tunnel-token` Secret in the dev overlay. Public routing (hostnames to services) is configured in the Cloudflare dashboard, not in this repo. The public domain is `*.kaermorhenlab.org`.

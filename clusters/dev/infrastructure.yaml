@@ -1,7 +1,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: infrastructure-configs
+  name: infrastructure-controllers
   namespace: flux-system
 spec:
   interval: 10m0s
@@ -10,29 +10,28 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./infrastructure/configs/dev
+  path: ./infrastructure/controllers/dev
+  # TODO: set back to true once infrastructure-services has adopted mariadb
+  # and renovate (they used to be owned by this Kustomization).
   prune: false
-  # decryption:
-  #   provider: sops
-  #   secretRef:
-  #     name: sops-age
+  wait: true
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: infrastructure-controllers
+  name: infrastructure-services
   namespace: flux-system
 spec:
   interval: 1m0s
   dependsOn:
-    - name: infrastructure-configs
+    - name: infrastructure-controllers
   retryInterval: 1m
   timeout: 5m
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./infrastructure/controllers/dev
-  prune: false
+  path: ./infrastructure/services/dev
+  prune: true
   decryption:
     provider: sops
     secretRef:

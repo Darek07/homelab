@@ -11,9 +11,7 @@ spec:
     kind: GitRepository
     name: flux-system
   path: ./infrastructure/controllers/dev
-  # TODO: set back to true once infrastructure-services has adopted mariadb
-  # and renovate (they used to be owned by this Kustomization).
-  prune: false
+  prune: true
   wait: true
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1

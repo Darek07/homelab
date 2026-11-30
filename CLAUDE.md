@@ -56,7 +56,6 @@ Cluster-side checks: `flux get kustomizations`, `flux reconcile kustomization ap
 
 Temporary workarounds to revert. Each one is marked with a `TODO` comment at its location.
 - **CNPG AppArmor override** (`infrastructure/services/base/postgres/cluster.yaml`, `podSecurityContext`): sets AppArmor to `Unconfined` because containerd's default profile on the Ubuntu 26.04 worker (`kaerseren`) denies signals between processes inside a container ([containerd#14485](https://github.com/containerd/containerd/issues/14485)). Remove it once the node is fixed (k3s with the containerd fix, or `kernel.apparmor_restrict_unprivileged_unconfined=0`) and the kernel log shows no new `cri-containerd.apparmor.d` denials.
-- **Pruning off on `infrastructure-controllers`** (`clusters/dev/infrastructure.yaml`): turned off for the move to the controllers/services layout. Set `prune: true` again now that `infrastructure-services` owns mariadb and renovate.
 
 ## Conventions
 

@@ -19,11 +19,18 @@ kubectl exec -n media deploy/sonarr -- mkdir -p /data/media/series
 
 Since it's shared storage, a folder only needs to be created once — it's immediately visible to every app that mounts the volume.
 
+### File permissions
+
+Each app runs as its own UID and shares only GID 2000, so files must be group-writable: Radarr/Sonarr have to delete what sabnzbd downloaded (moving a file needs write access on its parent folder), and Bazarr writes subtitles next to imported media. Without it imports fail with `UnauthorizedAccessException ... Permission denied`.
+
+Don't rely on `UMASK=002` from the `media-permissions` ConfigMap. Linuxserver's `with-contenv` only applies it if `pwdx` can read the service's working directory. Set permissions in each app's UI instead (steps below, marked **permissions**).
+
 ### sabnzbd
 
 Config → Folders:
 - Temporary Download Folder: `/data/usenet/incomplete`
 - Completed Download Folder: `/data/usenet`
+- **permissions**: Permissions for completed downloads: `775`
 
 Config → Categories:
 - `movies` → Folder: `movies`
@@ -35,6 +42,9 @@ Config → Categories:
 
 Settings → Media Management → Root Folders:
 - Add `/data/media/movies`
+
+Settings → Media Management (Show Advanced) → Permissions:
+- **permissions**: Set Permissions: on, chmod Folder: `775`
 
 Settings → Download Clients → Add SABnzbd:
 - Host: `sabnzbd` (in-cluster service name), Port: `8080`
@@ -48,6 +58,9 @@ Settings → Indexers:
 
 Settings → Media Management → Root Folders:
 - Add `/data/media/series`
+
+Settings → Media Management (Show Advanced) → Permissions:
+- **permissions**: Set Permissions: on, chmod Folder: `775`
 
 Settings → Download Clients → Add SABnzbd:
 - Host: `sabnzbd` (in-cluster service name), Port: `80`

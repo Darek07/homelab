@@ -55,7 +55,8 @@ Cluster-side checks: `flux get kustomizations`, `flux reconcile kustomization ap
 ## Pending cleanups
 
 Temporary workarounds to revert. Each one is marked with a `TODO` comment at its location.
-- **CNPG AppArmor override** (`infrastructure/services/base/postgres/cluster.yaml`, `podSecurityContext`): sets AppArmor to `Unconfined` because containerd's default profile on the Ubuntu 26.04 worker (`kaerseren`) denies signals between processes inside a container ([containerd#14485](https://github.com/containerd/containerd/issues/14485)). Remove it once the node is fixed (k3s with the containerd fix, or `kernel.apparmor_restrict_unprivileged_unconfined=0`) and the kernel log shows no new `cri-containerd.apparmor.d` denials.
+- **CNPG AppArmor override** (`infrastructure/services/base/postgres/cluster.yaml`, `podSecurityContext`): sets AppArmor to `Unconfined` because containerd's default profile on the Ubuntu 26.04 worker (`node`) denies signals between processes inside a container ([containerd#14485](https://github.com/containerd/containerd/issues/14485)). Remove it once the node is fixed (k3s with the containerd fix, or `kernel.apparmor_restrict_unprivileged_unconfined=0`) and the kernel log shows no new `cri-containerd.apparmor.d` denials.
+- **Media .NET apps AppArmor override** (`apps/base/media/{jellyfin,sonarr,radarr}/deployment.yaml`, pod `securityContext`): same `Unconfined` workaround for the same bug. Under the default profile these .NET apps segfault (SIGSEGV, exit code 139) every few seconds to minutes. Sonarr and Radarr hide it because s6 restarts the process inside a `Running` pod (check with `s6-svdt /run/service/svc-<app>`). Remove it together with the CNPG override. A k3s release that bundles containerd v2.3.8 or later should carry the fix ([k3s#15079](https://github.com/k3s-io/k3s/issues/15079)).
 
 ## Conventions
 

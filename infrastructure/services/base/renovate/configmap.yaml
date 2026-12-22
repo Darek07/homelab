@@ -7,5 +7,7 @@ data:
   RENOVATE_AUTODISCOVER: "false"
   RENOVATE_GIT_AUTHOR: "Renovate Bot <bot@renovateapp.com>"
   RENOVATE_PLATFORM: "github"
-
-
+  RENOVATE_CACHE_DIR: "/tmp/renovate/cache"
+  RENOVATE_CACHE_PRIVATE_PACKAGES: "true"
+  RENOVATE_CACHE_TTL_OVERRIDE: '{"datasource-docker-releases-v2": 360, "datasource-docker-tags": 360}'
+  RENOVATE_REPOSITORY_CACHE: "enabled"

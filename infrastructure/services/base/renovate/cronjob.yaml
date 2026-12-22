@@ -10,6 +10,8 @@ spec:
     spec:
       template:
         spec:
+          securityContext:
+            runAsNonRoot: true
           containers:
             - name: renovate
               image: renovate/renovate:latest
@@ -20,4 +22,19 @@ spec:
                     name: renovate-secrets
                 - configMapRef:
                     name: renovate-configmap
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 640Mi
+                limits:
+                  memory: 640Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+              volumeMounts:
+                - name: cache
+                  mountPath: /tmp/renovate/cache
+          volumes:
+            - name: cache
+              persistentVolumeClaim:
+                claimName: renovate-cache
           restartPolicy: Never

@@ -25,9 +25,9 @@ Every area uses the same **base / overlay** pattern:
 - `<area>/dev/kustomization.yaml` lists which apps are enabled. To disable an app, comment it out there (e.g. `audiobookshelf` in `apps/dev`, and several VictoriaMetrics variants and `kube-prometheus-stack` in `monitoring/controllers/dev`).
 
 ### What lives where
-- **apps/**: actualbudget, audiobookshelf (disabled), firefly, homepage, linkding, and `media` (jellyfin, radarr, sonarr, bazarr, sabnzbd, seerr in one shared `media` namespace, with one sub-kustomization per app).
+- **apps/**: actualbudget, audiobookshelf (disabled), homepage, linkding, and `media` (jellyfin, radarr, sonarr, bazarr, sabnzbd, seerr in one shared `media` namespace, with one sub-kustomization per app).
 - **infrastructure/controllers/**: the `cloudnative-pg` operator HelmRelease (in `cnpg-system`; the operator watches `Cluster` CRs in every namespace) and the `local-path-retain` StorageClass (local-path, `Retain`, stored under `/mnt/<ns>-<pvc>`).
-- **infrastructure/services/**: `mariadb` (StatefulSet used by firefly; its NetworkPolicy admits ingress only from the `firefly` namespace on port 3306), `renovate` (CronJob running hourly 08–21 against this repo) and `postgres` (see below).
+- **infrastructure/services/**: `renovate` (CronJob running hourly 08–21 against this repo) and `postgres` (see below).
 - **infrastructure/services/postgres**: the cluster-wide CNPG `Cluster` (namespace `postgres`, service `postgres-rw.postgres.svc.cluster.local:5432`). Each app that uses it gets a managed role in `cluster.yaml`, a `Database` CR, a `kubernetes.io/basic-auth` password Secret in the dev overlay (its `username` must equal the role name), and an ingress rule in `network-policy.yaml` (currently only `kestra`). The app keeps its own copy of the credentials in its namespace, so rotating a password means updating both Secrets.
 - **monitoring/**: Flux `HelmRelease` + `HelmRepository` pairs. Currently enabled: grafana, kube-state-metrics, prometheus-node-exporter, victoria-metrics-single. Grafana's datasource points to `victoria-metrics-single-server:8428`.
 
@@ -50,13 +50,13 @@ Cluster-side checks: `flux get kustomizations`, `flux reconcile kustomization ap
   ```
   The rules file lists this age key under `pgp:`. If sops treats it as a PGP fingerprint, use `--age <recipient>` instead.
 - Never commit a plaintext Secret, and never decrypt files in place and leave them in the working tree. `apps/base/homepage/secret.yaml` is a ServiceAccount-token Secret with no data, so it is fine unencrypted.
-- Secret names that base manifests expect: `tunnel-token` (key `token`) for cloudflared, plus app-specific ones (`firefly-secrets`, `db-root-credentials`, `linkding`, `homepage-auth-secret`, `mariadb-root`, `renovate-secrets`, `grafana-admin-credentials`).
+- Secret names that base manifests expect: `tunnel-token` (key `token`) for cloudflared, plus app-specific ones (`linkding`, `homepage-auth-secret`, `renovate-secrets`, `grafana-admin-credentials`).
 
 ## Conventions
 
 - **Public exposure**: each publicly exposed app runs its own `cloudflared` Deployment in its namespace (`base/<app>/cloudflared.yaml`, copied from app to app). It reads its token from the `tunnel-token` Secret in the dev overlay. Public routing (hostnames to services) is configured in the Cloudflare dashboard, not in this repo. The public domain is `*.kaermorhenlab.org`.
 - **LAN access**: Traefik Ingress (k3s default, `ingressClassName: traefik`) on `<app>.local` hosts.
-- **Storage**: PVCs set `storageClassName: local-path-retain` so data survives PVC deletion. A few older apps (linkding, firefly, audiobookshelf) still use the default class.
+- **Storage**: PVCs set `storageClassName: local-path-retain` so data survives PVC deletion. A few older apps (linkding, audiobookshelf) still use the default class.
 - **Workloads**: they generally set a pod `securityContext` (non-root UID/GID, `fsGroup`), set `allowPrivilegeEscalation: false`, and use memory request = limit with a small CPU request and no CPU limit. The control-plane node (4 GB laptop) is tainted, so all apps run on a single 32 GB node. Keep resource requests modest.
 - **Image tags**: pin exact versions, never `latest` (renovate itself is the only exception). Renovate scans every `*.yaml` (`renovate.json`) and treats `lscr.io` as `ghcr.io`, and linuxserver tags follow `X.Y.Z[.B]-lsN`. Bumps arrive as `chore(deps): ...` PRs.
 - **Media stack**: `apps/base/media/README.md` documents the shared `media-data` PVC layout and the manual UI setup each app needs after deploy. Key rules:
